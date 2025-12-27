@@ -1,0 +1,1519 @@
+<!--
+Guarda este archivo como "dashboard-whatsapp-2025.html" y ábrelo en tu navegador.
+Usa los filtros de meses y servicios para explorar las métricas con el nuevo branding Lash Curvy Sexy.
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lash Curvy Sexy | Analytics Dashboard</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter, Poppins, Dancing Script -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palette */
+            --brand-primary: #CA477C;
+            --brand-primary-2: #D26192;
+            --brand-accent: #E9B1CB;
+            --bg-color: #FAE4EB;
+            --surface: #FFFFFF;
+            
+            /* Text */
+            --text-main: #1A1919;
+            --text-muted: #626162;
+            
+            /* Feedback */
+            --success: #2E7D32;
+            --danger: #D32F2F;
+            --warning: #ED6C02;
+            
+            /* UI Elements */
+            --border-color: #E9B1CB;
+            --shadow-card: 0 8px 24px rgba(26, 25, 25, 0.06);
+            --shadow-hover: 0 10px 30px rgba(202, 71, 124, 0.15); /* Pinkish shadow hint */
+            
+            /* Fonts */
+            --font-ui: 'Inter', sans-serif;
+            --font-title: 'Poppins', sans-serif;
+            --font-brand: 'Dancing Script', cursive;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 10%, #fff0f5 0, transparent 50%), 
+                radial-gradient(at 90% 0%, #E9B1CB 0, transparent 40%), 
+                radial-gradient(at 50% 100%, #fff 0, transparent 60%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Card Styles */
+        .brand-card {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .brand-card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: var(--brand-primary-2);
+            transform: translateY(-2px);
+        }
+
+        /* Header & Filters */
+        header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        h1 {
+            font-family: var(--font-brand);
+            font-size: 2.8rem; /* Larger for script font */
+            font-weight: 700;
+            background: linear-gradient(to right, var(--brand-primary), var(--brand-primary-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(202, 71, 124, 0.1);
+        }
+
+        h3 {
+            font-family: var(--font-title);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .subtitle {
+            font-family: var(--font-title);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Filters Container */
+        .filters-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.6); /* Semi-transparent white */
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-group label {
+            display: block;
+            font-family: var(--font-title);
+            font-size: 0.8rem;
+            color: var(--brand-primary);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        select, button {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 15px;
+            border-radius: 14px; /* Button radius from brand */
+            width: 100%;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 2px rgba(202, 71, 124, 0.1);
+        }
+
+        button.reset-btn {
+            background: #FFFFFF;
+            color: var(--brand-primary);
+            border: 1px solid var(--brand-primary);
+            font-weight: 600;
+        }
+        
+        button.reset-btn:hover {
+            background: var(--bg-color);
+        }
+
+        /* Month Chips */
+        .month-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 200px; /* Más espacio */
+            overflow-y: auto;
+            background: transparent; /* Fondo transparente para que se vea limpio */
+            padding: 4px 2px; /* Espacio para las sombras */
+            border: none; /* Sin borde de caja */
+        }
+
+        .month-chip {
+            font-size: 0.8rem;
+            padding: 6px 14px;
+            border-radius: 12px; /* Bordes más suaves pero no completamente redondos */
+            background: #FFFFFF;
+            color: var(--text-muted);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px; /* Espacio para el icono check */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .month-chip:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(202, 71, 124, 0.15);
+        }
+
+        .month-chip.active {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(202, 71, 124, 0.3);
+        }
+        
+        /* Pseudo-elemento para el checkmark */
+        .month-chip.active::before {
+            content: "✓";
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        /* Chart Controls (Mini Buttons) */
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 4px;
+            background: #f8fafc;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            width: auto; /* Override global width 100% */
+            transition: all 0.2s;
+        }
+
+        .chart-btn:hover {
+            color: var(--brand-primary);
+            background: rgba(202, 71, 124, 0.05);
+        }
+
+        .chart-btn.active {
+            background: #FFFFFF;
+            color: var(--brand-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid rgba(233, 177, 203, 0.5);
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-row {
+            grid-column: span 12;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        /* KPI Cards Specifics */
+        .kpi-card {
+            border-left: 4px solid var(--brand-primary);
+        }
+
+        .kpi-title {
+            font-family: var(--font-title);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .kpi-value {
+            font-family: var(--font-ui);
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 8px 0;
+            color: var(--text-main);
+        }
+
+        .kpi-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .col-span-12 { grid-column: span 12; }
+        .col-span-8 { grid-column: span 8; }
+        .col-span-6 { grid-column: span 6; }
+        .col-span-4 { grid-column: span 4; }
+
+        @media (max-width: 1024px) {
+            .col-span-8, .col-span-6, .col-span-4 { grid-column: span 12; }
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            font-family: var(--font-title);
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid var(--brand-accent);
+            cursor: pointer;
+        }
+
+        th:hover { color: var(--brand-primary); }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            color: var(--text-main);
+        }
+
+        tr:hover td {
+            background-color: #FFF0F5; /* Very light pink hover */
+        }
+
+        /* Insights */
+        #insights {
+            margin-top: 40px;
+            line-height: 1.7;
+            background: linear-gradient(to bottom right, #FFFFFF, #FFF5F8);
+        }
+
+        .insight-block h3 {
+            color: var(--brand-primary);
+            font-family: var(--font-title);
+        }
+        
+        .insight-highlight {
+            color: var(--brand-primary-2);
+            font-weight: 700;
+            background: #FAE4EB;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* CUSTOM LEGEND FOR EFFICIENCY ZONES */
+        .quadrant-legend {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            color: var(--text-muted);
+            background: #fafafa;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .legend-text strong {
+            display: block;
+            color: var(--text-main);
+        }
+
+        /* CALENDAR STYLES */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); /* Responsive cards */
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .cal-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cal-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--brand-primary);
+        }
+
+        .cal-header {
+            font-family: var(--font-title);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--brand-primary);
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cal-metric {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            padding: 4px 6px;
+            border-radius: 6px;
+        }
+
+        .rank-1 { background: linear-gradient(to right, rgba(255, 215, 0, 0.1), transparent); border-left: 3px solid #FFD700; }
+        .rank-2 { background: linear-gradient(to right, rgba(192, 192, 192, 0.1), transparent); border-left: 3px solid #C0C0C0; }
+        .rank-3 { background: linear-gradient(to right, rgba(205, 127, 50, 0.1), transparent); border-left: 3px solid #CD7F32; }
+
+        .rank-icon { margin-right: 8px; font-size: 1rem; }
+        .rank-name { flex-grow: 1; font-weight: 500; color: var(--text-main); }
+        .rank-val { font-weight: 700; color: var(--brand-primary-2); font-size: 0.8rem; }
+
+        /* YEARLY SUMMARY STYLES */
+        .yearly-podium {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; /* Align to bottom for podium effect */
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .podium-card {
+            background: linear-gradient(to bottom, #fff, #fdfbf7);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            width: 140px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .podium-rank-1 { border-color: #FFD700; transform: scale(1.1); z-index: 2; box-shadow: 0 10px 20px rgba(255, 215, 0, 0.15); }
+        .podium-rank-2 { border-color: #C0C0C0; }
+        .podium-rank-3 { border-color: #CD7F32; }
+
+        .podium-icon { font-size: 2rem; margin-bottom: 5px; display: block; }
+        .podium-title { font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 4px; line-height: 1.2; }
+        .podium-value { font-size: 0.85rem; color: var(--brand-primary); font-weight: 600; }
+        .podium-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 5px; }
+
+        /* BCG MATRIX STYLES */
+        .bcg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive columns */
+            gap: 15px;
+            min-height: 400px; /* Changed from fixed height to min-height */
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .bcg-quadrant {
+            border-radius: 12px;
+            padding: 15px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: flex-start;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            background: #fff; /* Fallback */
+        }
+
+        .bcg-quadrant:hover { transform: translateY(-3px); z-index: 2; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+        .bcg-title { font-weight: 700; font-family: var(--font-title); font-size: 1.1rem; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+        .bcg-desc { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px; font-style: italic; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px; width: 100%; }
+        
+        .service-chip {
+            background: #FFFFFF; /* CORRECCIÓN: Fondo blanco sólido para mejor contraste */
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08); /* Sombra un poco más marcada */
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column; 
+            width: 100%;
+            border-left: 4px solid transparent;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-sizing: border-box; /* Asegura que el padding no rompa el ancho */
+        }
+        
+        .chip-header { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: 700; 
+            margin-bottom: 6px; 
+            color: var(--text-main);
+            font-size: 0.9rem;
+        }
+        
+        .chip-stats { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            font-size: 0.75rem; 
+            color: var(--text-muted); 
+            background: #f8fafc; /* Fondo sutil para los datos */
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .chip-stats span strong {
+            color: var(--text-main); /* Números más oscuros */
+        }
+
+        /* Q1: STAR (High Sales, High ROAS) */
+        .bcg-star { background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 100%); border: 1px solid #ffb6c1; }
+        .bcg-star .bcg-title { color: #CA477C; }
+        .bcg-star .service-chip { border-left: 4px solid #CA477C; }
+
+        /* Q2: QUESTION (Low Sales, High ROAS) */
+        .bcg-question { background: linear-gradient(135deg, #f0f8ff 0%, #e6e6fa 100%); border: 1px solid #b0c4de; }
+        .bcg-question .bcg-title { color: #4169e1; }
+        .bcg-question .service-chip { border-left: 4px solid #4169e1; }
+
+        /* Q3: COW (High Sales, Low ROAS) */
+        .bcg-cow { background: linear-gradient(135deg, #f5f5dc 0%, #fff8dc 100%); border: 1px solid #f0e68c; }
+        .bcg-cow .bcg-title { color: #DAA520; }
+        .bcg-cow .service-chip { border-left: 4px solid #DAA520; }
+
+        /* Q4: DOG (Low Sales, Low ROAS) */
+        .bcg-dog { background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%); border: 1px solid #d3d3d3; }
+        .bcg-dog .bcg-title { color: #808080; }
+        .bcg-dog .service-chip { border-left: 4px solid #808080; }
+
+        /* Scrollbar styling for months */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--brand-accent); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--brand-primary); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Lash Curvy Sexy</h1>
+            <span class="subtitle">reporte de meta ads 2025</span>
+        </div>
+        <button class="reset-btn" onclick="resetFilters()" style="width: auto;">↺ Reset Filters</button>
+    </header>
+
+    <!-- Controls -->
+    <div class="brand-card filters-container">
+        <!-- SE RESTAURÓ EL CONTENEDOR DE MESES (CAUSA DEL ERROR) -->
+        <div class="filter-group">
+            <label>Meses (Multiselect)</label>
+            <div id="monthSelector" class="month-selector">
+                <!-- Generated by JS -->
+            </div>
+        </div>
+
+        <!-- SE RESTAURÓ EL SELECT DE SERVICIOS -->
+        <div class="filter-group">
+            <label>Servicio</label>
+            <select id="serviceSelect" onchange="updateDashboard()">
+                <option value="all">Todos los Servicios</option>
+                <!-- Generated by JS -->
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>Métrica Foco (Gráfico Principal)</label>
+            <select id="metricSelect" onchange="updateDashboard()">
+                <option value="conversaciones">Conversaciones</option>
+                <option value="cierres">Cierres</option>
+                <option value="ventas_totales_pen">Ventas Totales (S/)</option>
+                <option value="inversion_publicitaria_pen">Gasto (S/)</option>
+                <option value="cpl_pen">CPR / CPL (S/)</option>
+                <option value="cpa_pen">CPA (S/)</option>
+                <option value="roas">ROAS</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-row" id="kpiContainer">
+        <!-- Injected by JS -->
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="dashboard-grid">
+        <!-- Main Line Chart -->
+        <div class="brand-card col-span-12">
+            <h3 style="margin-top:0; font-size:1.1rem;">Evolución: <span id="chartTitleMain" style="color:var(--brand-primary)">Conversaciones</span></h3>
+            <div class="chart-container">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="brand-card col-span-12">
+            <div class="chart-header">
+                <h3 style="margin:0; font-size:1.1rem;">Por Servicio</h3>
+                <div class="chart-controls" id="barChartControls">
+                    <button class="chart-btn active" onclick="setBarMetric('conversaciones', this)">Conversaciones</button>
+                    <button class="chart-btn" onclick="setBarMetric('cierres', this)">Cierres</button>
+                    <button class="chart-btn" onclick="setBarMetric('ventas_totales_pen', this)">Ventas</button>
+                    <button class="chart-btn" onclick="setBarMetric('roas', this)">ROAS</button>
+                    <button class="chart-btn" onclick="setBarMetric('cpl_pen', this)">CPR</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- NEW SECTION: Top Services Calendar -->
+        <div class="brand-card col-span-12">
+            <h3 style="margin-top:0; font-size:1.1rem;">🏆 Calendario de Éxito: Top Servicios por Mes</h3>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:5px;">
+                Ranking basado en <strong>Ventas Totales</strong> (o la métrica seleccionada en filtros).
+            </p>
+            <div id="calendarGrid" class="calendar-grid">
+                <!-- Injected by JS -->
+            </div>
+            
+            <!-- Resumen Anual Agregado -->
+            <div id="yearlySummaryContainer">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+
+        <!-- NEW SECTION: BCG Matrix & Strategic Plan -->
+        <div class="brand-card col-span-12" style="background: #fffafa;">
+            <h3 style="margin-top:0; font-size:1.3rem; text-align:center; color:var(--brand-primary);">✨ Matriz BCG de Servicios & Plan 2026</h3>
+            <p style="text-align:center; color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+                Clasificación automática basada en <strong>ROAS (Rentabilidad)</strong> y <strong>Volumen de Ventas</strong>.
+            </p>
+            
+            <div class="bcg-grid" id="bcgContainer">
+                <!-- Injected by JS -->
+            </div>
+
+            <div id="actionPlan2026" style="margin-top:30px; border-top:2px dashed var(--border-color); padding-top:20px;">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Insights Section -->
+    <div class="brand-card" id="insights">
+        <!-- Injected by JS -->
+    </div>
+
+    <!-- Data Table -->
+    <div class="brand-card" style="margin-bottom: 30px;">
+        <h3 style="margin-top:0; margin-bottom:15px;">Desglose Detallado</h3>
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('mes')">Mes ⬍</th>
+                        <th onclick="sortTable('taller_curso')">Servicio ⬍</th>
+                        <th onclick="sortTable('inversion_publicitaria_pen')">Gasto ⬍</th>
+                        <th onclick="sortTable('conversaciones')">Convers. ⬍</th>
+                        <th onclick="sortTable('cpl_pen')">CPR ⬍</th>
+                        <th onclick="sortTable('conversion_whatsapp_a_cierres_pct')">% Calif. ⬍</th>
+                        <th onclick="sortTable('ctr_pct')">CTR ⬍</th> <!-- Added CTR Header -->
+                        <th onclick="sortTable('cierres')">Cierres ⬍</th>
+                        <th onclick="sortTable('cpa_pen')">CPA ⬍</th>
+                        <th onclick="sortTable('ventas_totales_pen')">Ventas ⬍</th>
+                        <th onclick="sortTable('roas')">ROAS ⬍</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Injected by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const datosMensuales = [
+          { "mes": "Enero 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 354.0, "cpm_pen": 7.03, "cpl_pen": 0.67, "ctr_pct": 2.57, "conversion_whatsapp_a_cierres_pct": 4.92, "impresiones": 50356, "conversaciones": 528, "cpa_pen": 13.62, "ticket_promedio_pen": 250.0, "cierres": 26, "roas": 18.36, "ventas_totales_pen": 6500.0 },
+          { "mes": "Enero 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 670.26, "cpm_pen": 8.02, "cpl_pen": 0.7, "ctr_pct": 3.8, "conversion_whatsapp_a_cierres_pct": 4.07, "impresiones": 83574, "conversaciones": 958, "cpa_pen": 17.19, "ticket_promedio_pen": 180.0, "cierres": 39, "roas": 10.47, "ventas_totales_pen": 7020.0 },
+          { "mes": "Enero 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 683.73, "cpm_pen": 11.56, "cpl_pen": 1.53, "ctr_pct": 3.59, "conversion_whatsapp_a_cierres_pct": 2.46, "impresiones": 59146, "conversaciones": 447, "cpa_pen": 62.16, "ticket_promedio_pen": 750.0, "cierres": 11, "roas": 12.07, "ventas_totales_pen": 8250.0 },
+          { "mes": "Enero 2025", "taller_curso": "Labios", "inversion_publicitaria_pen": 56.52, "cpm_pen": 6.31, "cpl_pen": 0.88, "ctr_pct": 1.78, "conversion_whatsapp_a_cierres_pct": 0.0, "impresiones": 8957, "conversaciones": 64, "cpa_pen": null, "ticket_promedio_pen": null, "cierres": 0, "roas": 0.0, "ventas_totales_pen": 0.0 },
+          { "mes": "Enero 2025", "taller_curso": "solo Cejas", "inversion_publicitaria_pen": 61.23, "cpm_pen": 14.16, "cpl_pen": 1.57, "ctr_pct": 1.94, "conversion_whatsapp_a_cierres_pct": 2.56, "impresiones": 4324, "conversaciones": 39, "cpa_pen": 61.23, "ticket_promedio_pen": 450.0, "cierres": 1, "roas": 7.35, "ventas_totales_pen": 450.0 },
+          { "mes": "Febrero 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 230.56, "cpm_pen": 7.15, "cpl_pen": 1.15, "ctr_pct": 1.89, "conversion_whatsapp_a_cierres_pct": 6.98, "impresiones": 32246, "conversaciones": 200, "cpa_pen": 16.47, "ticket_promedio_pen": 250.0, "cierres": 14, "roas": 15.18, "ventas_totales_pen": 3500.0 },
+          { "mes": "Febrero 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 780.73, "cpm_pen": 8.24, "cpl_pen": 1.09, "ctr_pct": 3.8, "conversion_whatsapp_a_cierres_pct": 5.33, "impresiones": 94749, "conversaciones": 713, "cpa_pen": 20.55, "ticket_promedio_pen": 180.0, "cierres": 38, "roas": 8.76, "ventas_totales_pen": 6840.0 },
+          { "mes": "Febrero 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 620.21, "cpm_pen": 13.26, "cpl_pen": 2.26, "ctr_pct": 2.8, "conversion_whatsapp_a_cierres_pct": 4.37, "impresiones": 46773, "conversaciones": 274, "cpa_pen": 51.68, "ticket_promedio_pen": 750.0, "cierres": 12, "roas": 14.51, "ventas_totales_pen": 9000.0 },
+          { "mes": "Febrero 2025", "taller_curso": "Labios", "inversion_publicitaria_pen": 168.03, "cpm_pen": 8.78, "cpl_pen": 0.85, "ctr_pct": 3.28, "conversion_whatsapp_a_cierres_pct": 2.53, "impresiones": 19138, "conversaciones": 198, "cpa_pen": 33.61, "ticket_promedio_pen": 250.0, "cierres": 5, "roas": 7.44, "ventas_totales_pen": 1250.0 },
+          { "mes": "Febrero 2025", "taller_curso": "solo Cejas", "inversion_publicitaria_pen": 159.66, "cpm_pen": 12.93, "cpl_pen": 1.74, "ctr_pct": 2.03, "conversion_whatsapp_a_cierres_pct": 4.36, "impresiones": 12348, "conversaciones": 92, "cpa_pen": 39.92, "ticket_promedio_pen": 550.0, "cierres": 4, "roas": 13.78, "ventas_totales_pen": 2200.0 },
+          { "mes": "Mayo 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 531.69, "cpm_pen": 7.93, "cpl_pen": 1.19, "ctr_pct": 2.26, "conversion_whatsapp_a_cierres_pct": 3.58, "impresiones": 67048, "conversaciones": 447, "cpa_pen": 33.23, "ticket_promedio_pen": 130.0, "cierres": 16, "roas": 3.91, "ventas_totales_pen": 2080.0 },
+          { "mes": "Mayo 2025", "taller_curso": "Hennalash", "inversion_publicitaria_pen": 465.89, "cpm_pen": 5.9, "cpl_pen": 0.95, "ctr_pct": 1.64, "conversion_whatsapp_a_cierres_pct": 3.26, "impresiones": 78964, "conversaciones": 490, "cpa_pen": 29.12, "ticket_promedio_pen": 250.0, "cierres": 16, "roas": 8.59, "ventas_totales_pen": 4000.0 },
+          { "mes": "Mayo 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 233.8, "cpm_pen": 9.71, "cpl_pen": 1.53, "ctr_pct": 1.91, "conversion_whatsapp_a_cierres_pct": 5.89, "impresiones": 24078, "conversaciones": 153, "cpa_pen": 25.98, "ticket_promedio_pen": 450.0, "cierres": 9, "roas": 17.32, "ventas_totales_pen": 4050.0 },
+          { "mes": "Mayo 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 383.41, "cpm_pen": 9.6, "cpl_pen": 1.49, "ctr_pct": 1.77, "conversion_whatsapp_a_cierres_pct": 0.39, "impresiones": 39939, "conversaciones": 257, "cpa_pen": 383.41, "ticket_promedio_pen": 1.0, "cierres": 1, "roas": 0.0, "ventas_totales_pen": 1.0 },
+          
+          /* DATOS DE JUNIO 2025 AÑADIDOS */
+          { "mes": "Junio 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 533.33, "cpm_pen": 9.58, "cpl_pen": 1.52, "ctr_pct": 2.70, "conversion_whatsapp_a_cierres_pct": 0.00, "impresiones": 55671, "conversaciones": 351, "cpa_pen": null, "ticket_promedio_pen": null, "cierres": 0, "roas": 0.00, "ventas_totales_pen": 0.00 },
+          { "mes": "Junio 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 50.25, "cpm_pen": 10.42, "cpl_pen": 1.68, "ctr_pct": 1.71, "conversion_whatsapp_a_cierres_pct": 26.75, "impresiones": 4822, "conversaciones": 30, "cpa_pen": 6.28, "ticket_promedio_pen": 130.00, "cierres": 8, "roas": 20.70, "ventas_totales_pen": 1040.00 },
+
+          { "mes": "Julio 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 312.25, "cpm_pen": 9.47, "cpl_pen": 2.04, "ctr_pct": 1.72, "conversion_whatsapp_a_cierres_pct": 0.0, "impresiones": 32973, "conversaciones": 153, "cpa_pen": null, "ticket_promedio_pen": null, "cierres": 0, "roas": 0.0, "ventas_totales_pen": 0.0 },
+          { "mes": "Julio 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 514.15, "cpm_pen": 8.24, "cpl_pen": 1.15, "ctr_pct": 2.44, "conversion_whatsapp_a_cierres_pct": 5.82, "impresiones": 62397, "conversaciones": 447, "cpa_pen": 19.78, "ticket_promedio_pen": 130.0, "cierres": 26, "roas": 6.57, "ventas_totales_pen": 3380.0 },
+          { "mes": "Julio 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 551.76, "cpm_pen": 9.98, "cpl_pen": 1.64, "ctr_pct": 2.19, "conversion_whatsapp_a_cierres_pct": 1.49, "impresiones": 55287, "conversaciones": 336, "cpa_pen": 110.35, "ticket_promedio_pen": 750.0, "cierres": 5, "roas": 6.8, "ventas_totales_pen": 3750.0 },
+          { "mes": "Julio 2025", "taller_curso": "Hennalash", "inversion_publicitaria_pen": 133.42, "cpm_pen": 7.2, "cpl_pen": 1.17, "ctr_pct": 1.6, "conversion_whatsapp_a_cierres_pct": 23.68, "impresiones": 18531, "conversaciones": 114, "cpa_pen": 4.94, "ticket_promedio_pen": 250.0, "cierres": 27, "roas": 50.59, "ventas_totales_pen": 6750.0 },
+          { "mes": "Agosto 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 345.61, "cpm_pen": 8.61, "cpl_pen": 1.49, "ctr_pct": 2.02, "conversion_whatsapp_a_cierres_pct": 8.19, "impresiones": 40141, "conversaciones": 232, "cpa_pen": 18.19, "ticket_promedio_pen": 250.0, "cierres": 19, "roas": 13.74, "ventas_totales_pen": 4750.0 },
+          { "mes": "Agosto 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 303.27, "cpm_pen": 7.68, "cpl_pen": 1.06, "ctr_pct": 2.02, "conversion_whatsapp_a_cierres_pct": 3.5, "impresiones": 39488, "conversaciones": 286, "cpa_pen": 30.33, "ticket_promedio_pen": 130.0, "cierres": 10, "roas": 4.29, "ventas_totales_pen": 1300.0 },
+          { "mes": "Agosto 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 570.77, "cpm_pen": 12.3, "cpl_pen": 1.25, "ctr_pct": 3.66, "conversion_whatsapp_a_cierres_pct": 2.19, "impresiones": 46404, "conversaciones": 457, "cpa_pen": 57.08, "ticket_promedio_pen": 750.0, "cierres": 10, "roas": 13.14, "ventas_totales_pen": 7500.0 },
+          { "mes": "Agosto 2025", "taller_curso": "Hennalash", "inversion_publicitaria_pen": 161.71, "cpm_pen": 7.13, "cpl_pen": 0.96, "ctr_pct": 2.2, "conversion_whatsapp_a_cierres_pct": 0.59, "impresiones": 22680, "conversaciones": 168, "cpa_pen": 161.71, "ticket_promedio_pen": 1.0, "cierres": 1, "roas": 0.01, "ventas_totales_pen": 1.0 },
+          { "mes": "Septiembre 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 457.06, "cpm_pen": 10.16, "cpl_pen": 1.51, "ctr_pct": 2.61, "conversion_whatsapp_a_cierres_pct": 7.27, "impresiones": 44986, "conversaciones": 303, "cpa_pen": 20.78, "ticket_promedio_pen": 250.0, "cierres": 22, "roas": 12.03, "ventas_totales_pen": 5500.0 },
+          { "mes": "Septiembre 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 1.0, "cpm_pen": 1.0, "cpl_pen": 1.0, "ctr_pct": 1.0, "conversion_whatsapp_a_cierres_pct": 1000.0, "impresiones": 1000, "conversaciones": 1, "cpa_pen": 0.1, "ticket_promedio_pen": 130.0, "cierres": 10, "roas": 1300.0, "ventas_totales_pen": 1300.0 },
+          { "mes": "Septiembre 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 549.22, "cpm_pen": 11.04, "cpl_pen": 1.81, "ctr_pct": 2.52, "conversion_whatsapp_a_cierres_pct": 6.59, "impresiones": 49748, "conversaciones": 303, "cpa_pen": 27.46, "ticket_promedio_pen": 450.0, "cierres": 20, "roas": 16.39, "ventas_totales_pen": 9000.0 },
+          { "mes": "Septiembre 2025", "taller_curso": "Hennalash", "inversion_publicitaria_pen": 231.05, "cpm_pen": 6.69, "cpl_pen": 0.91, "ctr_pct": 2.38, "conversion_whatsapp_a_cierres_pct": 0.39, "impresiones": 34537, "conversaciones": 254, "cpa_pen": 231.05, "ticket_promedio_pen": 1.0, "cierres": 1, "roas": 0.0, "ventas_totales_pen": 1.0 },
+          { "mes": "Septiembre 2025", "taller_curso": "Remoción", "inversion_publicitaria_pen": 55.48, "cpm_pen": 9.46, "cpl_pen": 1.91, "ctr_pct": 1.63, "conversion_whatsapp_a_cierres_pct": 3.44, "impresiones": 5865, "conversaciones": 29, "cpa_pen": 55.48, "ticket_promedio_pen": 1.0, "cierres": 1, "roas": 0.02, "ventas_totales_pen": 1.0 },
+          { "mes": "Octubre 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 783.02, "cpm_pen": 9.34, "cpl_pen": 1.37, "ctr_pct": 2.93, "conversion_whatsapp_a_cierres_pct": 5.25, "impresiones": 83835, "conversaciones": 572, "cpa_pen": 26.1, "ticket_promedio_pen": 250.0, "cierres": 30, "roas": 9.58, "ventas_totales_pen": 7500.0 },
+          { "mes": "Octubre 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 1.0, "cpm_pen": 1.0, "cpl_pen": 1.0, "ctr_pct": 1.0, "conversion_whatsapp_a_cierres_pct": 600.0, "impresiones": 1000, "conversaciones": 1, "cpa_pen": 0.17, "ticket_promedio_pen": 130.0, "cierres": 6, "roas": 780.0, "ventas_totales_pen": 780.0 },
+          { "mes": "Octubre 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 582.85, "cpm_pen": 13.11, "cpl_pen": 1.76, "ctr_pct": 4.05, "conversion_whatsapp_a_cierres_pct": 3.02, "impresiones": 44458, "conversaciones": 331, "cpa_pen": 58.29, "ticket_promedio_pen": 450.0, "cierres": 10, "roas": 7.72, "ventas_totales_pen": 4500.0 },
+          { "mes": "Noviembre 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 660.35, "cpm_pen": 10.7, "cpl_pen": 1.5, "ctr_pct": 2.88, "conversion_whatsapp_a_cierres_pct": 8.63, "impresiones": 61715, "conversaciones": 440, "cpa_pen": 17.38, "ticket_promedio_pen": 250.0, "cierres": 38, "roas": 14.39, "ventas_totales_pen": 9500.0 },
+          { "mes": "Noviembre 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 112.75, "cpm_pen": 8.16, "cpl_pen": 1.31, "ctr_pct": 2.07, "conversion_whatsapp_a_cierres_pct": 1.16, "impresiones": 13817, "conversaciones": 86, "cpa_pen": 112.75, "ticket_promedio_pen": 1.0, "cierres": 1, "roas": 0.01, "ventas_totales_pen": 1.0 },
+          { "mes": "Noviembre 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 776.19, "cpm_pen": 7.46, "cpl_pen": 2.17, "ctr_pct": 177.0, "conversion_whatsapp_a_cierres_pct": 1.96, "impresiones": 104047, "conversaciones": 358, "cpa_pen": 110.88, "ticket_promedio_pen": 450.0, "cierres": 7, "roas": 4.06, "ventas_totales_pen": 3150.0 },
+          { "mes": "Diciembre 2025", "taller_curso": "Pestañas", "inversion_publicitaria_pen": 562.28, "cpm_pen": 11.67, "cpl_pen": 1.86, "ctr_pct": 2.92, "conversion_whatsapp_a_cierres_pct": 5.29, "impresiones": 48182, "conversaciones": 302, "cpa_pen": 35.14, "ticket_promedio_pen": 250.0, "cierres": 16, "roas": 7.11, "ventas_totales_pen": 4000.0 },
+          { "mes": "Diciembre 2025", "taller_curso": "Miradas", "inversion_publicitaria_pen": 229.77, "cpm_pen": 9.14, "cpl_pen": 1.17, "ctr_pct": 2.62, "conversion_whatsapp_a_cierres_pct": 3.06, "impresiones": 25139, "conversaciones": 196, "cpa_pen": 38.3, "ticket_promedio_pen": 130.0, "cierres": 6, "roas": 3.39, "ventas_totales_pen": 780.0 },
+          { "mes": "Diciembre 2025", "taller_curso": "Cejas", "inversion_publicitaria_pen": 1.0, "cpm_pen": 7.46, "cpl_pen": 1.0, "ctr_pct": 177.0, "conversion_whatsapp_a_cierres_pct": 400.0, "impresiones": 134, "conversaciones": 1, "cpa_pen": 0.25, "ticket_promedio_pen": 450.0, "cierres": 4, "roas": 1800.0, "ventas_totales_pen": 1800.0 }
+        ];
+
+        // --- GLOBAL STATE ---
+        let selectedMonths = [];
+        let allMonths = [];
+        let charts = {}; // Store chart instances
+        let currentBarMetric = 'conversaciones'; // State for Bar Chart
+
+        // --- UTILS ---
+        const formatCurrency = (val) => new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(val);
+        const formatNumber = (val) => new Intl.NumberFormat('es-PE').format(val);
+        const safeVal = (val) => val === null || val === undefined ? 0 : val;
+        
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initFilters();
+            updateDashboard();
+        });
+
+        function initFilters() {
+            // Get unique months and services
+            allMonths = [...new Set(datosMensuales.map(d => d.mes))];
+            const services = [...new Set(datosMensuales.map(d => d.taller_curso))];
+            
+            // Populate Month Selector (Chips)
+            const monthContainer = document.getElementById('monthSelector');
+            allMonths.forEach(m => {
+                const chip = document.createElement('div');
+                chip.className = 'month-chip active';
+                chip.textContent = m;
+                chip.onclick = () => toggleMonth(m, chip);
+                monthContainer.appendChild(chip);
+                selectedMonths.push(m);
+            });
+
+            // Populate Service Select
+            const servSelect = document.getElementById('serviceSelect');
+            services.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s;
+                opt.textContent = s;
+                servSelect.appendChild(opt);
+            });
+        }
+
+        function toggleMonth(month, el) {
+            if (selectedMonths.includes(month)) {
+                selectedMonths = selectedMonths.filter(m => m !== month);
+                el.classList.remove('active');
+            } else {
+                selectedMonths.push(month);
+                el.classList.add('active');
+            }
+            updateDashboard();
+        }
+
+        function resetFilters() {
+            selectedMonths = [...allMonths];
+            document.querySelectorAll('.month-chip').forEach(c => c.classList.add('active'));
+            document.getElementById('serviceSelect').value = 'all';
+            document.getElementById('metricSelect').value = 'conversaciones';
+            
+            // Reset bar metric
+            currentBarMetric = 'conversaciones';
+            document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+            document.querySelector('.chart-btn').classList.add('active'); // First one
+            
+            updateDashboard();
+        }
+
+        // --- CHART CONTROLS LOGIC ---
+        function setBarMetric(metric, btnElement) {
+            currentBarMetric = metric;
+            
+            // Update UI
+            document.querySelectorAll('#barChartControls .chart-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            
+            updateChartsOnly();
+        }
+
+        // --- CORE LOGIC ---
+
+        function getFilteredData() {
+            const service = document.getElementById('serviceSelect').value;
+            return datosMensuales.filter(d => {
+                const monthMatch = selectedMonths.includes(d.mes);
+                const serviceMatch = service === 'all' || d.taller_curso === service;
+                return monthMatch && serviceMatch;
+            });
+        }
+
+        function updateDashboard() {
+            const filteredData = getFilteredData();
+            const globalData = datosMensuales; // For comparisons
+
+            updateKPIs(filteredData, globalData);
+            updateCharts(filteredData);
+            updateCalendar(filteredData); 
+            updateBCG(filteredData);
+            updateTable(filteredData);
+            generateInsights(filteredData, globalData);
+        }
+
+        function updateChartsOnly() {
+            const filteredData = getFilteredData();
+            updateCharts(filteredData);
+        }
+
+        function updateKPIs(data, global) {
+            // Helpers
+            const sum = (arr, key) => arr.reduce((acc, curr) => acc + safeVal(curr[key]), 0);
+            
+            // Current Totals
+            const totalConversaciones = sum(data, 'conversaciones');
+            const totalCierres = sum(data, 'cierres');
+            const totalVentas = sum(data, 'ventas_totales_pen');
+            const totalGasto = sum(data, 'inversion_publicitaria_pen');
+            const totalImpresiones = sum(data, 'impresiones');
+            
+            // Calculate Total Clicks for Weighted Average CTR
+            const totalClicks = data.reduce((acc, curr) => {
+                 // Derived Clicks = Impressions * (CTR / 100)
+                 const clicks = safeVal(curr.impresiones) * (safeVal(curr.ctr_pct) / 100);
+                 return acc + clicks;
+            }, 0);
+            
+            // Averages
+            const cprPromedio = totalConversaciones > 0 ? totalGasto / totalConversaciones : 0;
+            const cpaPromedio = totalCierres > 0 ? totalGasto / totalCierres : 0;
+            const roasGlobal = totalGasto > 0 ? totalVentas / totalGasto : 0;
+            const ctrPromedioGlobal = totalImpresiones > 0 ? (totalClicks / totalImpresiones) * 100 : 0;
+            
+            // Weighted Ticket Average
+            let ticketSumProd = 0;
+            let ticketWeight = 0;
+            data.forEach(d => {
+                if(d.ventas_totales_pen > 0 && d.ticket_promedio_pen > 0) {
+                    ticketSumProd += (d.ticket_promedio_pen * d.ventas_totales_pen);
+                    ticketWeight += d.ventas_totales_pen;
+                }
+            }); // Closing forEach
+            const ticketPromedioGlobal = ticketWeight > 0 ? ticketSumProd / ticketWeight : 0;
+
+            // Global (Benchmark) Calculations
+            const gTotalConv = sum(global, 'conversaciones');
+            const gTotalGasto = sum(global, 'inversion_publicitaria_pen');
+            const gTotalVentas = sum(global, 'ventas_totales_pen');
+            const gCPR = gTotalGasto / gTotalConv;
+            const gROAS = gTotalVentas / gTotalGasto;
+
+            // Render Function
+            const renderCard = (label, value, isCurrency, compareVal, inverse = false, isPercent = false) => {
+                const trend = value >= compareVal ? 'up' : 'down';
+                const trendColor = inverse 
+                    ? (trend === 'up' ? 'trend-down' : 'trend-up') // Lower is better (CPR/CPA)
+                    : (trend === 'up' ? 'trend-up' : 'trend-down'); // Higher is better (Sales/ROAS)
+                
+                const arrow = trend === 'up' ? '▲' : '▼';
+                
+                let formattedVal;
+                if (isCurrency) formattedVal = formatCurrency(value);
+                else if (isPercent) formattedVal = value.toFixed(2) + '%';
+                else formattedVal = formatNumber(value);
+
+                // Special handling for ROAS
+                if (label === 'ROAS Global') formattedVal = value.toFixed(2) + 'x';
+                
+                return `
+                <div class="brand-card kpi-card">
+                    <div class="kpi-title">${label}</div>
+                    <div class="kpi-value" style="color:${label === 'ROAS Global' ? (value > 5 ? 'var(--success)' : 'var(--warning)') : 'inherit'}">${formattedVal}</div>
+                    ${compareVal !== null ? `<div class="kpi-trend ${trendColor}">${arrow} vs Global</div>` : ''}
+                </div>`;
+            };
+
+            const html = `
+                ${renderCard('Conversaciones', totalConversaciones, false, null)}
+                ${renderCard('Cierres', totalCierres, false, null)}
+                ${renderCard('Ventas Totales', totalVentas, true, null)}
+                ${renderCard('Gasto Total', totalGasto, true, null)}
+                ${renderCard('CPR Promedio', cprPromedio, true, gCPR, true)}
+                ${renderCard('CPA Promedio', cpaPromedio, true, null, true)}
+                ${renderCard('Ticket Promedio', ticketPromedioGlobal, true, null)}
+                ${renderCard('CTR Promedio Global', ctrPromedioGlobal, false, null, false, true)}
+                ${renderCard('ROAS Global', roasGlobal, false, gROAS)}
+            `;
+
+            document.getElementById('kpiContainer').innerHTML = html;
+        }
+
+        // --- CHARTS LOGIC ---
+
+        function updateCharts(data) {
+            // Brand Colors
+            const colorPrimary = '#CA477C';
+            const colorPrimary2 = '#D26192';
+            const colorAccent = '#E9B1CB';
+            const colorText = '#626162';
+            
+            // Functional Colors for Efficiency Zones (4 Distinct Colors)
+            const colorSuccess = '#CA477C'; // Brand Primary (Pink)
+            const colorWarning = '#ED6C02'; // Orange
+            const colorVolume = '#E9B1CB'; // Brand Accent (Pale Pink)
+            const colorDanger = '#D32F2F'; // Red
+
+            Chart.defaults.color = colorText;
+            Chart.defaults.borderColor = 'rgba(233, 177, 203, 0.4)'; 
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            const metricKey = document.getElementById('metricSelect').value;
+            
+            // 1. Line Chart Data Preparation
+            const monthsMap = {};
+            selectedMonths.forEach(m => monthsMap[m] = { val: 0, count: 0 });
+            
+            data.forEach(d => {
+                if (monthsMap[d.mes]) {
+                    // Logic handled in aggregation below
+                }
+            });
+
+            const lineLabels = Object.keys(monthsMap);
+            const lineValues = lineLabels.map(m => {
+                const monthlyData = data.filter(d => d.mes === m);
+                if(monthlyData.length === 0) return 0;
+                
+                const sumM = (key) => monthlyData.reduce((a,b) => a + safeVal(b[key]), 0);
+                
+                if (metricKey === 'cpl_pen') return sumM('conversaciones') ? sumM('inversion_publicitaria_pen') / sumM('conversaciones') : 0;
+                if (metricKey === 'cpa_pen') return sumM('cierres') ? sumM('inversion_publicitaria_pen') / sumM('cierres') : 0;
+                if (metricKey === 'roas') return sumM('inversion_publicitaria_pen') ? sumM('ventas_totales_pen') / sumM('inversion_publicitaria_pen') : 0;
+                if (metricKey === 'ticket_promedio_pen') return sumM('cierres') ? sumM('ventas_totales_pen') / sumM('cierres') : 0;
+                
+                // CORRECTED CTR LOGIC: Weighted Average based on Impressions
+                if (metricKey === 'ctr_pct') {
+                    const totalImps = sumM('impresiones');
+                    if(totalImps === 0) return 0;
+                    
+                    const totalClicks = monthlyData.reduce((acc, curr) => {
+                        return acc + (safeVal(curr.impresiones) * (safeVal(curr.ctr_pct) / 100));
+                    }, 0);
+                    
+                    return (totalClicks / totalImps) * 100;
+                }
+                
+                return sumM(metricKey);
+            });
+
+            document.getElementById('chartTitleMain').innerText = document.getElementById('metricSelect').options[document.getElementById('metricSelect').selectedIndex].text;
+            
+            if (charts.line) charts.line.destroy();
+            charts.line = new Chart(document.getElementById('lineChart'), {
+                type: 'line',
+                data: {
+                    labels: lineLabels,
+                    datasets: [{
+                        label: document.getElementById('metricSelect').options[document.getElementById('metricSelect').selectedIndex].text,
+                        data: lineValues,
+                        borderColor: colorPrimary,
+                        backgroundColor: 'rgba(202, 71, 124, 0.14)', // Area fill from brand
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#FFFFFF',
+                        pointBorderColor: colorPrimary,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: 'rgba(233, 177, 203, 0.2)' } }
+                    }
+                }
+            });
+
+            // 2. Bar Chart
+            const services = [...new Set(data.map(d => d.taller_curso))];
+            const barData = services.map(s => {
+                const sData = data.filter(d => d.taller_curso === s);
+                const sumS = (key) => sData.reduce((a,b) => a + safeVal(b[key]), 0);
+                
+                let val = 0;
+                 if (currentBarMetric === 'roas') {
+                     val = sumS('inversion_publicitaria_pen') ? sumS('ventas_totales_pen') / sumS('inversion_publicitaria_pen') : 0;
+                 } else if (currentBarMetric === 'cpl_pen') {
+                     // CPR Calculation: Total Spend / Total Conversations
+                     val = sumS('conversaciones') ? sumS('inversion_publicitaria_pen') / sumS('conversaciones') : 0;
+                 } else {
+                     val = sumS(currentBarMetric);
+                 }
+                 
+                 return val;
+            });
+
+            // Determine label for display
+            const metricLabels = {
+                'conversaciones': 'Conversaciones',
+                'cierres': 'Cierres',
+                'ventas_totales_pen': 'Ventas Totales',
+                'roas': 'ROAS',
+                'cpl_pen': 'CPR (S/)'
+            };
+
+            if (charts.bar) charts.bar.destroy();
+            charts.bar = new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: services,
+                    datasets: [{
+                        label: metricLabels[currentBarMetric] || currentBarMetric,
+                        data: barData,
+                        backgroundColor: [colorPrimary, colorPrimary2, '#1A1919', '#9E9B9C', colorAccent], // Series colors
+                        borderRadius: 6,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(233, 177, 203, 0.2)' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+        } // End updateCharts
+
+        // --- CALENDAR LOGIC (NEW) ---
+        function updateCalendar(data) {
+            const container = document.getElementById('calendarGrid');
+            const summaryContainer = document.getElementById('yearlySummaryContainer'); // New container
+            container.innerHTML = '';
+            summaryContainer.innerHTML = '';
+
+            // 1. Group data by Month
+            const monthsData = {};
+            const serviceYearlyTotal = {}; // Accumulator for yearly summary
+
+            data.forEach(d => {
+                // Monthly Grouping
+                if (!monthsData[d.mes]) monthsData[d.mes] = [];
+                monthsData[d.mes].push(d);
+
+                // Yearly Accumulation
+                if (!serviceYearlyTotal[d.taller_curso]) serviceYearlyTotal[d.taller_curso] = 0;
+                serviceYearlyTotal[d.taller_curso] += (d.ventas_totales_pen || 0);
+            });
+
+            // 2. Sort Months Chronologically
+            const monthMap = {
+                "Enero": 1, "Febrero": 2, "Marzo": 3, "Abril": 4, "Mayo": 5, "Junio": 6,
+                "Julio": 7, "Agosto": 8, "Septiembre": 9, "Octubre": 10, "Noviembre": 11, "Diciembre": 12
+            };
+
+            const sortedMonths = Object.keys(monthsData).sort((a, b) => {
+                const [monthA, yearA] = a.split(' ');
+                const [monthB, yearB] = b.split(' ');
+                if (yearA !== yearB) return yearA - yearB;
+                return monthMap[monthA] - monthMap[monthB];
+            });
+
+            // 3. Render Monthly Cards
+            if (sortedMonths.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted); grid-column:span 4;">No hay datos para mostrar el calendario.</p>';
+                return;
+            }
+
+            sortedMonths.forEach(month => {
+                const services = monthsData[month];
+                services.sort((a, b) => (b.ventas_totales_pen || 0) - (a.ventas_totales_pen || 0));
+                const top3 = services.slice(0, 3); 
+
+                let itemsHtml = '';
+                top3.forEach((s, index) => {
+                    const rankClass = index === 0 ? 'rank-1' : (index === 1 ? 'rank-2' : 'rank-3');
+                    const icon = index === 0 ? '🥇' : (index === 1 ? '🥈' : '🥉');
+                    itemsHtml += `
+                        <div class="rank-item ${rankClass}">
+                            <div style="display:flex; align-items:center;">
+                                <span class="rank-icon">${icon}</span>
+                                <span class="rank-name">${s.taller_curso}</span>
+                            </div>
+                            <span class="rank-val">${formatCurrency(s.ventas_totales_pen)}</span>
+                        </div>
+                    `;
+                });
+
+                const totalMonthSales = services.reduce((acc, curr) => acc + (curr.ventas_totales_pen || 0), 0);
+
+                const card = document.createElement('div');
+                card.className = 'cal-card';
+                card.innerHTML = `
+                    <div class="cal-header">
+                        ${month}
+                        <span class="cal-metric">Total: ${formatCurrency(totalMonthSales)}</span>
+                    </div>
+                    ${itemsHtml}
+                `;
+                container.appendChild(card);
+            });
+
+            // 4. Render Yearly Summary (Podium)
+            const sortedYearly = Object.entries(serviceYearlyTotal)
+                .sort(([, a], [, b]) => b - a) // Sort by sales desc
+                .slice(0, 3); // Get top 3
+
+            if (sortedYearly.length > 0) {
+                // Determine order for visual podium: 2nd (Left), 1st (Center/Big), 3rd (Right)
+                // Array index: 0 is 1st, 1 is 2nd, 2 is 3rd
+                
+                // Helper to create card HTML
+                const createPodiumCard = (rank, name, val, placeClass, emoji) => `
+                    <div class="podium-card ${placeClass}">
+                        <span class="podium-icon">${emoji}</span>
+                        <div class="podium-label">TOP ${rank}</div>
+                        <div class="podium-title">${name}</div>
+                        <div class="podium-value">${formatCurrency(val)}</div>
+                    </div>
+                `;
+
+                let podiumHtml = '';
+                
+                // 2nd Place (Silver)
+                if (sortedYearly[1]) podiumHtml += createPodiumCard(2, sortedYearly[1][0], sortedYearly[1][1], 'podium-rank-2', '🥈');
+                
+                // 1st Place (Gold)
+                if (sortedYearly[0]) podiumHtml += createPodiumCard(1, sortedYearly[0][0], sortedYearly[0][1], 'podium-rank-1', '👑');
+                
+                // 3rd Place (Bronze)
+                if (sortedYearly[2]) podiumHtml += createPodiumCard(3, sortedYearly[2][0], sortedYearly[2][1], 'podium-rank-3', '🥉');
+
+                summaryContainer.innerHTML = `
+                    <h4 style="text-align:center; color:var(--brand-primary); margin-bottom:10px; margin-top:0;">🌟 Resumen Anual: El Podio de 2025</h4>
+                    <div class="yearly-podium">
+                        ${podiumHtml}
+                    </div>
+                `;
+            }
+        }
+
+        // --- BCG MATRIX LOGIC (NEW) ---
+        function updateBCG(data) {
+            const container = document.getElementById('bcgContainer');
+            const actionContainer = document.getElementById('actionPlan2026');
+            container.innerHTML = '';
+            
+            // 1. Aggregate Data by Service
+            const services = {};
+            data.forEach(d => {
+                if (!services[d.taller_curso]) {
+                    services[d.taller_curso] = { name: d.taller_curso, sales: 0, spend: 0 };
+                }
+                services[d.taller_curso].sales += safeVal(d.ventas_totales_pen);
+                services[d.taller_curso].spend += safeVal(d.inversion_publicitaria_pen);
+            });
+
+            const serviceList = Object.values(services).map(s => ({
+                ...s,
+                roas: s.spend > 0 ? s.sales / s.spend : 0
+            }));
+
+            // 2. Calculate Thresholds (Averages)
+            const avgSales = serviceList.reduce((acc, s) => acc + s.sales, 0) / (serviceList.length || 1);
+            const avgRoas = serviceList.reduce((acc, s) => acc + s.roas, 0) / (serviceList.length || 1);
+
+            // 3. Classify Services
+            const quadrants = {
+                star: [],     // High Sales, High ROAS
+                question: [], // Low Sales, High ROAS
+                cow: [],      // High Sales, Low ROAS
+                dog: []       // Low Sales, Low ROAS
+            };
+
+            serviceList.forEach(s => {
+                if (s.sales >= avgSales && s.roas >= avgRoas) quadrants.star.push(s);
+                else if (s.sales < avgSales && s.roas >= avgRoas) quadrants.question.push(s);
+                else if (s.sales >= avgSales && s.roas < avgRoas) quadrants.cow.push(s);
+                else quadrants.dog.push(s);
+            });
+
+            // 4. Render Matrix
+            const renderQuad = (type, title, icon, desc, items) => {
+                let itemsHtml = items.map(s => `
+                    <div class="service-chip">
+                        <div class="chip-header">
+                            <span>${s.name}</span>
+                        </div>
+                        <div class="chip-stats">
+                            <span title="Retorno de Inversión">ROAS: <strong>${s.roas.toFixed(2)}</strong></span>
+                            <span title="Ventas Totales">Ventas: <strong>${formatCurrency(s.sales)}</strong></span>
+                        </div>
+                    </div>
+                `).join('');
+                
+                if(items.length === 0) itemsHtml = '<div style="font-size:0.8rem; color:#888; text-align:center; padding:10px;">Ningún servicio en esta categoría</div>';
+
+                return `
+                    <div class="bcg-quadrant bcg-${type}">
+                        <div class="bcg-title">${icon} ${title}</div>
+                        <div class="bcg-desc">${desc}</div>
+                        <div style="width:100%; overflow-y:auto; max-height:250px;">${itemsHtml}</div>
+                    </div>
+                `;
+            };
+
+            // Add Threshold Info
+            const thresholdInfo = `
+                <div style="grid-column: span 2; text-align:center; font-size:0.75rem; color:var(--text-muted); margin-bottom:10px;">
+                    <em>Criterio de clasificación: Promedio Ventas > ${formatCurrency(avgSales)} y Promedio ROAS > ${avgRoas.toFixed(2)}</em>
+                </div>
+            `;
+
+            container.innerHTML = 
+                renderQuad('star', 'Estrellas', '🌟', 'Venden MUCHO y son MUY Rentables', quadrants.star) +
+                renderQuad('question', 'Interrogantes', '❓', 'Venden POCO pero son MUY Rentables', quadrants.question) +
+                renderQuad('cow', 'Vacas Lecheras', '🐮', 'Venden MUCHO pero BAJA Rentabilidad', quadrants.cow) +
+                renderQuad('dog', 'Perros', '🐶', 'Venden POCO y BAJA Rentabilidad', quadrants.dog) + 
+                thresholdInfo;
+
+            // 5. Render Action Plan 2026
+            let actionsHtml = `<h4 style="color:var(--brand-primary); margin-bottom:15px;">🚀 Plan de Acción 2026 (Lenguaje Claro)</h4>
+                               <ul style="list-style:none; padding:0;">`;
+
+            if (quadrants.star.length > 0) {
+                actionsHtml += `<li style="margin-bottom:10px;">💎 <strong>Potenciar Estrellas (${quadrants.star.map(s=>s.name).join(', ')}):</strong> Estos servicios son tu mina de oro. Venden mucho y dejan buena ganancia. <u>Acción:</u> Invierte más en publicidad sin miedo y ofrece complementos a los clientes que ya los compran.</li>`;
+            }
+            if (quadrants.question.length > 0) {
+                actionsHtml += `<li style="margin-bottom:10px;">🔥 <strong>Impulsar Interrogantes (${quadrants.question.map(s=>s.name).join(', ')}):</strong> Son muy rentables pero pocos los conocen. <u>Acción:</u> Haz publicidad para que gente nueva te descubra. Si más gente los ve, se volverán Estrellas.</li>`;
+            }
+            if (quadrants.cow.length > 0) {
+                actionsHtml += `<li style="margin-bottom:10px;">🛡️ <strong>Cuidar Vacas Lecheras (${quadrants.cow.map(s=>s.name).join(', ')}):</strong> Son los servicios que "pagan las cuentas" mes a mes. <u>Acción:</u> No gastes mucho más en anuncios, mejor concéntrate en tratar increíble a estos clientes para que regresen siempre.</li>`;
+            }
+            if (quadrants.dog.length > 0) {
+                actionsHtml += `<li style="margin-bottom:10px;">✂️ <strong>Evaluar Perros (${quadrants.dog.map(s=>s.name).join(', ')}):</strong> Se venden poco y dejan poca ganancia. <u>Acción:</u> Intenta venderlos en "paquete" con tus servicios Estrella. Si no mejoran, considera dejar de ofrecerlos.</li>`;
+            }
+            actionsHtml += `</ul>`;
+            
+            actionContainer.innerHTML = actionsHtml;
+        }
+
+        // --- TABLE LOGIC ---
+        let currentSort = { col: null, asc: true };
+
+        function updateTable(data) {
+            const tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = '';
+
+            if (currentSort.col) {
+                data.sort((a, b) => {
+                    let valA = a[currentSort.col];
+                    let valB = b[currentSort.col];
+                    if (valA === null) valA = -999999; 
+                    if (valB === null) valB = -999999;
+                    if (typeof valA === 'string') {
+                        return currentSort.asc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                    }
+                    return currentSort.asc ? valA - valB : valB - valA;
+                });
+            }
+
+            data.forEach(d => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${d.mes}</td>
+                    <td><span style="color:var(--brand-primary); font-weight:600;">${d.taller_curso}</span></td>
+                    <td>${formatCurrency(d.inversion_publicitaria_pen)}</td>
+                    <td>${formatNumber(d.conversaciones)}</td>
+                    <td>${formatCurrency(d.cpl_pen)}</td>
+                    <td>${d.conversion_whatsapp_a_cierres_pct}%</td>
+                    <td>${d.ctr_pct}%</td> <!-- ADDED CTR COLUMN -->
+                    <td>${d.cierres}</td>
+                    <td>${d.cpa_pen ? formatCurrency(d.cpa_pen) : 'N/A'}</td>
+                    <td>${formatCurrency(d.ventas_totales_pen)}</td>
+                    <td style="font-weight:bold; color:${d.roas > 10 ? 'var(--success)' : (d.roas < 4 ? 'var(--danger)' : 'var(--warning)')}">${d.roas.toFixed(2)}x</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function sortTable(col) {
+            if (currentSort.col === col) {
+                currentSort.asc = !currentSort.asc;
+            } else {
+                currentSort.col = col;
+                currentSort.asc = false;
+            }
+            updateTable(getFilteredData());
+        }
+
+        // --- INSIGHTS INTELIGENTES (NUEVO) ---
+
+        function generateInsights(data, globalData) {
+            const container = document.getElementById('insights');
+            if (data.length === 0) {
+                container.innerHTML = '<p>No hay datos disponibles para la selección actual.</p>';
+                return;
+            }
+
+            // 1. Agregación por Servicio (Para análisis estratégico)
+            const services = {};
+            data.forEach(d => {
+                if (!services[d.taller_curso]) {
+                    services[d.taller_curso] = {
+                        name: d.taller_curso,
+                        spend: 0, sales: 0, convs: 0, closures: 0
+                    };
+                }
+                services[d.taller_curso].spend += safeVal(d.inversion_publicitaria_pen);
+                services[d.taller_curso].sales += safeVal(d.ventas_totales_pen);
+                services[d.taller_curso].convs += safeVal(d.conversaciones);
+                services[d.taller_curso].closures += safeVal(d.cierres);
+            });
+
+            const serviceList = Object.values(services).map(s => ({
+                ...s,
+                roas: s.spend > 0 ? s.sales / s.spend : 0,
+                cpa: s.closures > 0 ? s.spend / s.closures : 0,
+                cpr: s.convs > 0 ? s.spend / s.convs : 0,
+                convRate: s.convs > 0 ? (s.closures / s.convs) * 100 : 0
+            })).sort((a, b) => b.sales - a.sales);
+
+            // 2. Identificación de Hallazgos
+            const topRoas = [...serviceList].sort((a, b) => b.roas - a.roas)[0];
+            const worstCpr = [...serviceList].filter(s => s.spend > 100).sort((a, b) => b.cpr - a.cpr)[0];
+            const totalSalesAll = serviceList.reduce((acc, s) => acc + s.sales, 0);
+
+            // 3. Construcción del HTML
+            let html = `
+                <div class="insight-block">
+                    <h3>🧠 Diagnóstico Estratégico & Plan de Acción</h3>
+                    
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px; margin-bottom:25px;">
+                        <!-- Tarjeta de Éxito -->
+                        <div style="background:rgba(46, 125, 50, 0.05); padding:15px; border-radius:12px; border:1px solid #2E7D32;">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                                <span style="font-size:1.5rem;">💎</span>
+                                <div>
+                                    <strong style="color:#2E7D32; display:block;">La Joya de la Corona</strong>
+                                    <span style="font-size:0.9rem; color:var(--text-muted);">Servicio más rentable</span>
+                                </div>
+                            </div>
+                            <p style="margin:0; font-size:0.9rem;">
+                                <strong>${topRoas.name}</strong> es tu motor actual con un <strong>ROAS de ${topRoas.roas.toFixed(2)}x</strong>. 
+                                <br><span style="font-size:0.8rem; color:#2E7D32; font-weight:600;">Acción: Escalar presupuesto un 20% el próximo mes.</span>
+                            </p>
+                        </div>
+
+                        <!-- Tarjeta de Alerta -->
+                        ${worstCpr ? `
+                        <div style="background:rgba(211, 47, 47, 0.05); padding:15px; border-radius:12px; border:1px solid #D32F2F;">
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                                <span style="font-size:1.5rem;">🚨</span>
+                                <div>
+                                    <strong style="color:#D32F2F; display:block;">Foco de Atención</strong>
+                                    <span style="font-size:0.9rem; color:var(--text-muted);">Costo por Resultado Alto</span>
+                                </div>
+                            </div>
+                            <p style="margin:0; font-size:0.9rem;">
+                                <strong>${worstCpr.name}</strong> tiene el CPR más elevado (S/ ${worstCpr.cpr.toFixed(2)}).
+                                <br><span style="font-size:0.8rem; color:#D32F2F; font-weight:600;">Acción: Revisar Creativos (CTR) y Segmentación.</span>
+                            </p>
+                        </div>` : ''}
+                    </div>
+
+                    <h4 style="color:var(--brand-primary); margin-bottom:15px;">📊 Análisis Detallado por Servicio</h4>
+                    <div style="display:flex; flex-direction:column; gap:15px;">
+            `;
+
+            serviceList.forEach(s => {
+                let status = '';
+                let color = '';
+                let advice = '';
+                let badgeBg = '';
+
+                // Lógica de Negocio para Diagnóstico
+                if (s.roas > 10) {
+                    status = 'EXCELENTE'; color = '#2E7D32'; badgeBg = 'rgba(46, 125, 50, 0.1)';
+                    advice = 'El rendimiento es óptimo. Mantener creativos ganadores y aumentar inversión gradualmente.';
+                } else if (s.roas > 5) {
+                    status = 'BUENO'; color = '#CA477C'; badgeBg = 'rgba(202, 71, 124, 0.1)';
+                    advice = 'Rentable. Enfocarse en mejorar la tasa de cierre (Ventas) para pasar a nivel Excelente.';
+                } else if (s.sales > 0) {
+                    status = 'ALERTA'; color = '#ED6C02'; badgeBg = 'rgba(237, 108, 2, 0.1)';
+                    if (s.cpr > 15) advice = 'Problema de Marketing: El lead es muy caro. Cambiar anuncios.';
+                    else advice = 'Problema de Ventas: Leads baratos pero bajo cierre. Revisar guiones/seguimiento.';
+                } else {
+                    status = 'CRÍTICO'; color = '#D32F2F'; badgeBg = 'rgba(211, 47, 47, 0.1)';
+                    advice = 'Sin retorno positivo. Pausar campañas y replantear oferta completamente.';
+                }
+
+                const contribution = totalSalesAll > 0 ? ((s.sales / totalSalesAll) * 100).toFixed(1) : 0;
+
+                html += `
+                    <div style="background:white; border:1px solid var(--border-color); border-radius:12px; padding:15px; position:relative; overflow:hidden;">
+                        <div style="position:absolute; left:0; top:0; bottom:0; width:5px; background:${color};"></div>
+                        
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px; padding-left:10px;">
+                            <div>
+                                <h4 style="margin:0; font-size:1.1rem; color:var(--text-main);">${s.name}</h4>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">Aporta el <strong>${contribution}%</strong> de la facturación total</span>
+                            </div>
+                            <span style="background:${badgeBg}; color:${color}; padding:4px 10px; border-radius:20px; font-size:0.75rem; font-weight:700;">${status}</span>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:10px; padding-left:10px; margin-bottom:12px;">
+                            <div style="background:#f9fafb; padding:8px; border-radius:8px;">
+                                <div style="font-size:0.7rem; color:var(--text-muted);">ROAS</div>
+                                <div style="font-weight:700; color:${s.roas >= 5 ? '#2E7D32' : '#D32F2F'};">${s.roas.toFixed(2)}x</div>
+                            </div>
+                            <div style="background:#f9fafb; padding:8px; border-radius:8px;">
+                                <div style="font-size:0.7rem; color:var(--text-muted);">CPR (Costo)</div>
+                                <div style="font-weight:700;">${formatCurrency(s.cpr)}</div>
+                            </div>
+                            <div style="background:#f9fafb; padding:8px; border-radius:8px;">
+                                <div style="font-size:0.7rem; color:var(--text-muted);">Tasa Cierre</div>
+                                <div style="font-weight:700;">${s.convRate.toFixed(1)}%</div>
+                            </div>
+                            <div style="background:#f9fafb; padding:8px; border-radius:8px;">
+                                <div style="font-size:0.7rem; color:var(--text-muted);">Ventas Totales</div>
+                                <div style="font-weight:700; color:var(--brand-primary);">${formatCurrency(s.sales)}</div>
+                            </div>
+                        </div>
+
+                        <div style="padding-left:10px; font-size:0.85rem; color:#555; font-style:italic; border-top:1px dashed #eee; paddingTop:10px;">
+                            💡 <strong>Diagnóstico:</strong> ${advice}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+    </script>
+</body>
+</html>
